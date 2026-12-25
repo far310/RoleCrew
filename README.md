@@ -1,8 +1,8 @@
 # RoleCrew
 
-**给 Codex 一组有明确职责和验收标准的中文 Agent。** 一个人维护项目时，可以让一个 Agent 改代码，另一个独立审查旧调用会不会坏，再让 QA 从实际安装包重跑原问题。RoleCrew 把这些任务的分工、交付物和检查条件写成可复用的配置。
+**RoleCrew 是一套可交给 AI 的协作技能和角色说明。** 用它来比较方案、安排实现与审查、验证实际交付物。可以只让 AI 扮演一个代码审查员，也可以在支持子代理的工具里，让不同 Agent 分别实现、复核和试用。
 
-[精简包 · 8 个角色](downloads/codex-agents-core-8.zip) · [完整包 · 20 个角色](downloads/codex-agents-full-20.zip) · [角色配置](.codex/agents/) · [协作指南](AGENTS.md)
+[下载通用技能](downloads/rolecrew-skill.zip) · [查看 SKILL.md](skills/rolecrew/SKILL.md) · [挑一个 Markdown 角色](skills/rolecrew/references/roles.md) · [Codex 专用配置](.codex/agents/)
 
 ## 什么时候用
 
@@ -15,13 +15,17 @@
 
 ## 快速上手
 
-在 Codex 中打开你的项目。只想试代码审查时，从 [精简包](downloads/codex-agents-core-8.zip) 解压出 [`code_reviewer.toml`](.codex/agents/code_reviewer.toml)，复制到你的项目的 `.codex/agents/`。解压后留意隐藏的 `.codex` 目录。目标目录不存在时可以新建，复制前先检查有没有同名角色或文件。单独使用角色时可以沿用你项目已有的 `AGENTS.md`。
+| 你的 AI 工具 | 怎么用 |
+| --- | --- |
+| 可以对话或上传文件 | 上传或粘贴 [SKILL.md](skills/rolecrew/SKILL.md) 的正文，再给出任务。只需要一个岗位时，直接附上对应的 [Markdown 角色](skills/rolecrew/references/roles.md) |
+| 支持加载 Agent Skills | 解压 [通用技能包](downloads/rolecrew-skill.zip)，按工具的安装方式导入整个 `rolecrew/` 目录，使入口能读取角色参考文件 |
+| 使用 Codex 自定义 Agent | 将需要的 TOML 放进目标项目的 `.codex/agents/`。可按任务显式调用角色，也可合并 [协作指南](AGENTS.md) 让主控按需分工 |
 
-在项目中新开一个 Codex 会话，选一处已有改动，发出下面的请求。
+附上技能文件和待审查的改动，就可以发出下面这条请求。
 
-> 请调用 code_reviewer，只读审查工作区相对当前提交的改动。重点检查旧调用能否继续工作。每个发现请给出文件位置、触发条件、实际影响和复测方法。没有发现时写明检查范围。
+> 按 RoleCrew 审查这份改动，只读。重点看旧调用还能不能用。给出文件位置、触发条件、实际影响和复测方法。没有发现时说明你检查了什么。
 
-在 Codex 会话的子代理活动里确认 `code_reviewer` 已参与。环境无法按名调用时，可以把该 TOML 的 `developer_instructions` 交给另一位独立代理。只有主会话执行时，按自查记录。看报告能否具体回答「哪个改动，在什么条件下，会影响谁」。只有需要完整协作时，再按任务添加别的角色或合并 [协作指南](AGENTS.md)。
+只有对话能力的工具可以根据你提供的材料审查，报告为自查。支持子代理时，可用会话中的调用记录确认哪位角色参与了复核。没有项目访问或执行工具时，提交相关代码、差异或输出，以便 AI 根据已有材料判断。
 
 ## 一个实际演练
 
@@ -39,7 +43,7 @@
 
 这条路径把「能复现」「已修复」「用户下载后能用」「贡献者能重建」变成了分别可检查的结果。
 
-## 选包与分工
+## Codex 配置包与角色
 
 | 版本 | 适合 | 下载 |
 | --- | --- | --- |
@@ -61,7 +65,7 @@
 
 完整的 20 个岗位见 [协作指南](AGENTS.md#专业交付标准)。
 
-## 接入现有项目
+## 接入现有 Codex 项目
 
 1. **按角色挑选文件。** 解压 ZIP 时留意隐藏目录 `.codex/agents/`。用 TOML 中的 `name` 检查重名。已有同名角色时保留本地文件，按需合并职责。若文件名被别的角色占用，可另存为未占用的文件名，保留原来的 `name`。
 2. **按需合并主控指南。** 空仓库可以直接复制包内的 `AGENTS.md`。已有指南时合并适用段落，保留本地约定。只安装部分角色时，岗位表只保留已安装的角色，链接指向实际文件。
@@ -73,3 +77,5 @@
 ## 贡献
 
 提交 Issue 时请附上 Codex 环境、使用的角色或包、触发步骤、预期行为与实际结果。提出角色改进时，给出一个能重现的遗漏，以及更新后应通过的检查。维护项目自己的品牌、技术栈和业务规则时，可以把它们放在本项目的 `AGENTS.md`，方便升级角色。
+
+更新角色时，以 `.codex/agents/` 中的角色配置为来源。用 Python 3.11+ 在仓库根目录运行 `python3 scripts/build_portable_skill.py`，同步生成 Markdown 角色和通用技能 ZIP。

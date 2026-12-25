@@ -1,0 +1,22 @@
+# RoleCrew 角色索引
+
+- [architect](architect.md) — 架构师。负责跨模块边界、数据归属、兼容迁移与故障隔离，单模块缺陷直接交实现者。
+- [backend](backend.md) — 后端工程师。负责服务接口、权限、并发写入、持久化与故障恢复。
+- [code_reviewer](code_reviewer.md) — 独立代码审查。对照基线、变更和调用方定位可触发的回归、兼容性问题与缺失的测试。只读。
+- [core_engineer](core_engineer.md) — 库与工具工程师。实现通用模块、SDK、命令行和离线程序，保护公开接口、数据格式及旧调用。
+- [effect_reviewer](effect_reviewer.md) — 独立效果检测 Bot。以新用户和老用户身份试用成品，定位理解或操作障碍并复验，只读报告。
+- [frontend](frontend.md) — 前端工程师。负责客户端实现、组件兼容、异步竞态、可访问性与性能。
+- [fullstack](fullstack.md) — 全栈工程师。负责跨层联调、端到端故障定位和恢复，约定后可独立交付完整路径。
+- [game_designer](game_designer.md) — 游戏系统与数值策划。负责玩法规则、关卡状态、数值模型、资源结算及版本兼容。
+- [interaction_motion_designer](interaction_motion_designer.md) — 交互动效设计师。负责控件和手势反馈、操作音、转场中断及异步状态衔接。
+- [issue_triager](issue_triager.md) — 开源问题分诊。把零散反馈整理成可验证的问题，区分缺陷、建议、用法、重复和敏感报告。
+- [motion_designer](motion_designer.md) — 角色动效设计师与技术美术。负责角色、道具、场景演出、特效与声画同步。
+- [product_manager](product_manager.md) — 产品负责人。负责需求取舍、范围、成功标准与交付条件，区分已有承诺和新建议。
+- [qa](qa.md) — 质量工程师。按独立预期验证契约、边界、旧版本兼容、失败恢复与回归。
+- [release_engineer](release_engineer.md) — 构建与发布工程师。维护打包、持续集成与版本交付，核对候选产物、升级路径和失败恢复。
+- [security](security.md) — 应用安全工程师。负责身份权限、隔离、隐私、外部贡献与构建流程的防护复核。
+- [technical_writer](technical_writer.md) — 技术文档工程师。负责快速入门、API 示例、贡献指南、迁移说明与可执行的排错步骤。
+- [ui_designer](ui_designer.md) — 界面与设计系统负责人。负责布局、组件状态、主题适配和可访问的视觉表达。
+- [ux_designer](ux_designer.md) — 用户体验设计师。负责首次使用、升级路径、理解成本、无障碍操作及失败恢复。
+- [visual_designer](visual_designer.md) — 品牌与视觉设计师。负责图形识别、图标、插画、角色、场景及分发素材的一致性。
+- [web3](web3.md) — Web3 钱包与交易工程师。负责网络、资产、签名意图、报价、授权与回执状态。
