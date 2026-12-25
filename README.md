@@ -2,7 +2,27 @@
 
 **RoleCrew 是一套可交给 AI 的协作技能和角色说明。** 用它来比较方案、安排实现与审查、验证实际交付物。可以只让 AI 扮演一个代码审查员，也可以在支持子代理的工具里，让不同 Agent 分别实现、复核和试用。
 
-[安装方式](#安装-rolecrew) · [可复制示例](#复制这条示例) · [Skill 源码](skills/rolecrew/SKILL.md) · [原生 Agent 文件](agents/) · [下载包](#离线下载)
+[npx 安装](#用-npx-安装) · [角色表](#20-个角色怎么选) · [可复制示例](#复制这条示例) · [Skill 源码](skills/rolecrew/SKILL.md) · [原生 Agent 文件](agents/) · [下载包](#离线下载)
+
+## 用 npx 安装
+
+打开终端，在你要使用 RoleCrew 的项目根目录执行。需要 Node.js 22.20.0 或更新版本、npm 和 Git。可先运行 `node -v` 确认版本。本页用 `skills` 1.12.1 实测。下面以 Codex 为例。
+
+```sh
+npx -y skills add far310/RoleCrew --skill rolecrew -a codex -y
+```
+
+把 `-a codex` 换成你实际使用的工具。可以重复写 `-a`，同时安装到多个工具。
+
+| 工具 | 参数 | 安装后怎么用 |
+| --- | --- | --- |
+| Codex | `-a codex` | 新开会话，输入 `$rolecrew` 加任务 |
+| Claude Code | `-a claude-code` | 新开会话，输入 `/rolecrew` 加任务 |
+| Gemini CLI | `-a gemini-cli` | 新开会话，用 `/skills list` 确认 `rolecrew`，再说「用 rolecrew 审查这个改动」 |
+
+用 `npx -y skills list` 查看当前项目已安装的技能。此次实测中，Codex 和 Gemini CLI 共用 `.agents/skills/rolecrew/`，Claude Code 通过 `.claude/skills/rolecrew` 读取同一份技能。希望当前用户的多个项目都能用时，在安装命令末尾加 `-g`，再用 `npx -y skills list -g` 查看。[skills CLI 说明](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
+
+这条命令安装 **RoleCrew Skill**，其中包含 20 个角色的参考说明。要在子代理列表里单独选中某个角色，请按下文的 **Agent** 步骤安装对应文件。网页用户可直接看 [ChatGPT](#chatgpt-网页) 或 [Gemini](#gemini-网页) 的配置方式。
 
 ## 什么时候用
 
@@ -133,20 +153,34 @@ test -e .gemini/agents/code-reviewer.md || curl --fail --location --remove-on-er
 | Codex 精简包 · 8 个角色 | 开源库、命令行、SDK、小团队 | [下载精简包](downloads/codex-agents-core-8.zip) |
 | Codex 完整包 · 20 个角色 | 还需要产品、架构、前后端、设计、动效、游戏或 Web3 的项目 | [下载完整包](downloads/codex-agents-full-20.zip) |
 
-精简包里的八个角色也包含在完整包里。通常一次任务只需要其中几位。
+## 20 个角色怎么选
 
-| 角色 | 交付 |
-| --- | --- |
-| [问题分诊](.codex/agents/issue_triager.toml) | 最小复现、受影响版本、问题归属和回复草稿 |
-| [库与工具工程](.codex/agents/core_engineer.toml) | 实现补丁、旧调用与边界输入的复测 |
-| [独立代码审查](.codex/agents/code_reviewer.toml) | 可触发的回归、代码位置和复测方法 |
-| [QA](.codex/agents/qa.toml) | 契约用例的预期、实测结果和未覆盖范围 |
-| [效果检测 Bot](.codex/agents/effect_reviewer.toml) | 用户实际卡住的步骤、证据和修后复验 |
-| [技术文档](.codex/agents/technical_writer.toml) | 在干净目录照做过的入门、升级或排错步骤 |
-| [构建与发布](.codex/agents/release_engineer.toml) | 候选包、独立安装验证和恢复路径 |
-| [应用安全](.codex/agents/security.toml) | 权限、敏感数据和依赖风险的检查与复测依据 |
+每行链接到可复制给任意 AI 的 Markdown 角色说明。Codex 的调用名用下划线，例如 `code_reviewer`。Claude Code 和 Gemini CLI 的 Agent 名用连字符，例如 `code-reviewer`，从 [原生 Agent 文件](agents/) 选择。每次按任务选角色即可。
 
-完整的 20 个岗位见 [协作指南](AGENTS.md#专业交付标准)。
+| 角色 | 什么时候找它 | 应该拿到什么 |
+| --- | --- | --- |
+| [问题分诊 · `issue_triager`](skills/rolecrew/references/issue_triager.md) | Issue 信息不全，或怀疑是重复报告 | 最小复现、受影响版本、归属和回复草稿 |
+| [产品负责人 · `product_manager`](skills/rolecrew/references/product_manager.md) | 需求太大、方向未定或验收说不清 | 可比较的方案、范围和成功标准 |
+| [架构师 · `architect`](skills/rolecrew/references/architect.md) | 变更跨模块或涉及迁移与兼容 | 职责边界、依赖关系和回退路径 |
+| [库与工具工程 · `core_engineer`](skills/rolecrew/references/core_engineer.md) | 要做或修 SDK、CLI、离线工具 | 补丁、公开接口和旧调用的复测 |
+| [前端工程 · `frontend`](skills/rolecrew/references/frontend.md) | 客户端组件、状态或跨端行为有问题 | 可运行的界面改动和相关操作验证 |
+| [后端工程 · `backend`](skills/rolecrew/references/backend.md) | 问题出在 API、权限、并发或存储 | 服务端修复、契约和异常恢复证据 |
+| [全栈工程 · `fullstack`](skills/rolecrew/references/fullstack.md) | 界面看似成功，但服务或数据对不上 | 一条贯穿客户端、服务和最终数据的复现与修复 |
+| [用户体验 · `ux_designer`](skills/rolecrew/references/ux_designer.md) | 用户找不到下一步，或出错后无法恢复 | 操作路径、失败恢复及无障碍检查 |
+| [界面设计 · `ui_designer`](skills/rolecrew/references/ui_designer.md) | 页面层级混乱，组件状态或手机布局不清楚 | 布局、状态和响应式设计 |
+| [品牌视觉 · `visual_designer`](skills/rolecrew/references/visual_designer.md) | 新图标、插画、角色或场景要与品牌统一 | 原稿对照、可用素材和导出规格 |
+| [交互动效 · `interaction_motion_designer`](skills/rolecrew/references/interaction_motion_designer.md) | 点按、拖动、转场、等待或取消衔接生硬 | 各操作状态的过渡和中断处理 |
+| [角色动效 · `motion_designer`](skills/rolecrew/references/motion_designer.md) | 角色表演、道具接触、场景特效或声画不同步 | 动作节点、接触关系和带声回放 |
+| [游戏策划 · `game_designer`](skills/rolecrew/references/game_designer.md) | 玩法状态、数值、资源或结算规则要调整 | 规则表、边界算例和反馈说明 |
+| [Web3 工程 · `web3`](skills/rolecrew/references/web3.md) | 涉及钱包、签名、资产、报价或交易回执 | 模拟请求与回执核对、失败路径 |
+| [代码审查 · `code_reviewer`](skills/rolecrew/references/code_reviewer.md) | 想知道当前补丁会破坏什么 | 有位置、触发条件及影响的只读发现 |
+| [QA · `qa`](skills/rolecrew/references/qa.md) | 要验证契约、边界和旧版本是否仍可用 | 输入、预期、实测结果和未覆盖项 |
+| [效果检测 · `effect_reviewer`](skills/rolecrew/references/effect_reviewer.md) | 要从用户视角试用实际交付物 | 用户卡住的步骤、证据和修后复验 |
+| [应用安全 · `security`](skills/rolecrew/references/security.md) | 要核对权限、数据隔离或构建流程的防护 | 去敏风险说明和防护复测依据 |
+| [技术文档 · `technical_writer`](skills/rolecrew/references/technical_writer.md) | 读者要按文档完成安装、迁移或贡献 | 在干净目录照做过的步骤与排错方法 |
+| [构建发布 · `release_engineer`](skills/rolecrew/references/release_engineer.md) | 源码能跑，但候选包或升级流程有问题 | 构建产物、独立安装验证和回退路径 |
+
+**怎么搭配。** 单个 Bug 可找对应工程师和 QA。若还担心补丁破坏旧调用，加代码审查。若担心用户拿到成品后仍不会用，加效果检测。发包问题让构建发布验证候选包，再请技术文档按说明重走安装。
 
 ## 接入现有 Codex 项目
 
